@@ -1,1 +1,47 @@
+flowchart TD
+    A([Début]) --> B["LancerJeu.main : lire les arguments"]
+    B --> C{"Arguments valides ?"}
+    C -- Non --> C1["Afficher l'usage"] --> Z([Fin])
+    C -- Oui --> D["LecteurFichier.charger : lire dimensions puis matrice"]
+    D --> E{"Fichier valide ?"}
+    E -- Non --> E1["Afficher le message d'erreur"] --> Z
+    E -- Oui --> F{"Option torique ?"}
+    F -- Oui --> F1["Grille.definirTopologie : TopologieTorique"]
+    F -- Non --> F2["Grille.definirTopologie : TopologieClassique"]
+    F1 --> G
+    F2 --> G
+    G["Créer RegleDeLaVie"] --> H{"Mode ?"}
+    H -- Console --> I["Créer VueConsole avec le dossier nom_out"]
+    H -- Graphique --> J["Créer VueSFML : fenêtre et ControleurClavier"]
+    I --> K["Créer le Jeu : grille, règle, vue, maxIterations"]
+    J --> K
+    K --> L["Jeu.lancer"]
+    L --> M{"vue.estOuverte ET génération inférieure au max ET non stabilisé ?"}
+    M -- Non --> Z
+    M -- Oui --> N["vue.traiterEvenements : lire clavier, souris, fermeture"]
+    N --> O{"Touche de motif pressée ?"}
+    O -- Oui --> P["ControleurClavier : creerDemande puis executerDemande"]
+    P --> P1["BibliothequeMotifs.getMotif puis Grille.placerMotif"]
+    O -- Non --> Q
+    P1 --> Q["Jeu.executerIteration : Grille.mettreAJour"]
+    Q --> R
 
+    subgraph ITER ["Grille.mettreAJour : une génération"]
+        R["Pour chaque cellule"] --> S{"Cellule.estObstacle ?"}
+        S -- Oui --> T["Ne pas modifier la cellule"]
+        S -- Non --> U["compterVoisinsVivants avec Topologie.calculerVoisins"]
+        U --> V["Regle.calculerProchainEtat : nouvel EtatCellule"]
+        V --> W["Mémoriser le nouvel état"]
+        T --> X
+        W --> X{"Autres cellules ?"}
+        X -- Oui --> R
+        X -- Non --> Y["Appliquer tous les nouveaux états avec setEtat"]
+    end
+
+    Y --> AA["Jeu : generation augmente, détecter la stabilisation"]
+    AA --> AB["vue.afficher : grille"]
+    AB --> AC{"Mode console ?"}
+    AC -- Oui --> AD["EcrivainFichier.sauvegarder : un fichier par génération"]
+    AC -- Non --> AE["Attendre delaiMs"]
+    AD --> M
+    AE --> M
