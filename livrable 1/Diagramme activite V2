@@ -1,0 +1,39 @@
+flowchart TD
+    A([Début]) --> B[/Lire le chemin du fichier passé en argument/]
+    B --> C{Argument présent ?}
+    C -- non --> C1[Afficher l'usage] --> Z([Fin])
+    C -- oui --> D[Charger la grille avec LecteurFichier]
+    D --> E{Fichier valide ?}
+    E -- non --> E1[Afficher l'erreur] --> Z
+    E -- oui --> F[Créer la règle, la vue et le Jeu]
+    F --> G{Mode choisi ?}
+
+    G -- console --> H[Écrire l'itération 0]
+    H --> I{Itérations faites < n ?}
+    I -- non --> S[Afficher le résumé]
+    I -- oui --> J[Calculer la génération suivante]
+    J --> K{La grille a changé ?}
+    K -- non --> S
+    K -- oui --> L[Écrire le fichier iteration_N] --> I
+
+    G -- graphique --> M[Ouvrir la fenêtre SFML]
+    M --> N{{Fork}}
+    N --> O{Fenêtre ouverte ?}
+    O -- oui --> P[Traiter les événements et dessiner la grille]
+    P --> Q{Durée écoulée ?}
+    Q -- non --> O
+    Q -- oui --> R[Calculer la génération suivante]
+    R --> T{Grille changée et itération < max ?}
+    T -- oui --> O
+    T -- non --> U[Fermer la fenêtre]
+    O -- non --> U
+
+    N --> V[Lire une ligne dans la console]
+    V --> W{Valeur entre 10 et 5000 ms ?}
+    W -- oui --> X[Mettre à jour la durée]
+    W -- non --> Y[Afficher un message d'erreur]
+    X --> V
+    Y --> V
+
+    S --> Z
+    U --> Z
