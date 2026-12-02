@@ -1,0 +1,28 @@
+flowchart LR
+    U(["👤 Utilisateur"])
+    F(["📄 Système de fichiers"])
+
+    subgraph SYS["Système : Jeu de la vie"]
+        direction TB
+        UC1(["Lancer le programme avec un fichier"])
+        UC2(["Charger la grille initiale"])
+        UC3(["Choisir le mode : console ou graphique"])
+        UC4(["Simuler les itérations"])
+        UC5(["Afficher la grille dans une fenêtre"])
+        UC6(["Écrire chaque itération dans un fichier"])
+        UC7(["Modifier la durée entre deux itérations"])
+        UC8(["Fermer la fenêtre / arrêter"])
+        UC9(["Signaler une erreur de fichier"])
+    end
+
+    U --- UC1
+    U --- UC3
+    U --- UC7
+    U --- UC8
+    UC1 -. "«include»" .-> UC2
+    UC1 -. "«include»" .-> UC4
+    UC2 -. "«extend» fichier invalide" .-> UC9
+    UC4 -. "«extend» mode graphique" .-> UC5
+    UC4 -. "«extend» mode console" .-> UC6
+    UC2 --- F
+    UC6 --- F
