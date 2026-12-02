@@ -1,0 +1,37 @@
+sequenceDiagram
+    actor U as Utilisateur
+    participant L as LancerJeu
+    participant LF as LecteurFichier
+    participant J as Jeu
+    participant G as Grille
+    participant R as Regle (RegleDeLaVie)
+    participant V as InterfaceUtilisateur (VueConsole / VueSFML)
+    participant E as EcrivainFichier
+
+    U->>L: ./main fichier.txt
+    L->>LF: charger(chemin)
+    LF-->>L: Grille
+    L->>U: demande du mode (console / graphique)
+    U-->>L: choix
+    L->>V: construction de la vue choisie
+    L->>J: Jeu(grille, regle, vue, maxIter)
+    L->>J: lancer()
+
+    loop tant que vue.estOuverte() et generation < maxIterations et pas stabilisé
+        J->>V: traiterEvenements(grille)
+        J->>J: executerIteration()
+        J->>G: mettreAJour(regle)
+        loop pour chaque cellule
+            G->>G: compterVoisinsVivants(ligne, colonne)
+            G->>R: calculerProchainEtat(cellule, voisins)
+            R-->>G: EtatCellule&
+        end
+        G-->>J: bool (la grille a changé)
+        J->>V: afficher(grille)
+        opt mode console
+            J->>E: sauvegarder(grille, chemin)
+        end
+    end
+
+    J-->>L: fin
+    L-->>U: message de fin
