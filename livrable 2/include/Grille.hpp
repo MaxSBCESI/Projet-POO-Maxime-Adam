@@ -4,28 +4,69 @@
 #include "Motif.hpp"
 #include "Position.hpp"
 #include "Regle.hpp"
-#include <memory>
 #include <vector>
+// Gere les cellules et les generations.
 class Grille {
-public:
-    Grille(int lignes, int colonnes, std::unique_ptr<Topologie> topologie);
+    public:
+    // Cree une grille avec sa topologie.
+    Grille(int lignes, int colonnes, const Topologie& topologie = Topologie::classique());
+    // Libere les cellules et la topologie.
+    ~Grille();
+    // Copie une grille.
     Grille(const Grille& autre);
+    // Affecte une copie de grille.
     Grille& operator=(const Grille& autre);
-    Grille(Grille&& autre) noexcept = default;
-    Grille& operator=(Grille&& autre) noexcept = default;
+    // Place ou retire un obstacle.
     void definirObstacle(int ligne, int colonne, bool vivante);
-    int getLignes() const { return lignes_; }
-    int getColonnes() const { return colonnes_; }
+    // Retourne le nombre de lignes.
+    int getLignes() const {
+        return lignes_;
+    }
+
+    // Retourne le nombre de colonnes.
+    int getColonnes() const {
+        return colonnes_;
+    }
+
+    // Accede a une cellule en lecture.
     const Cellule& getCellule(int ligne, int colonne) const;
+    // Accede a une cellule modifiable.
     Cellule& getCellule(int ligne, int colonne);
+    // Compte les voisins vivants.
     int compterVoisinsVivants(int ligne, int colonne) const;
+    // Calcule et applique une generation.
     bool mettreAJour(const Regle& regle);
+    // Compare deux grilles.
     bool estIdentique(const Grille& autre) const;
+    // Place un motif dans la grille.
     void placerMotif(const Motif& motif, Position origine);
-    void definirTopologie(std::unique_ptr<Topologie> topologie);
-private:
+    // Change la topologie de la grille.
+    void definirTopologie(const Topologie& topologie);
+    private:
+    using EtatsFuturs = std::vector<std::vector<EtatCellule*>>;
+    // Verifie les dimensions de la grille.
+    void verifierDimensions(int lignes, int colonnes) const;
+    // Verifie une position dans la grille.
     void verifierCoordonnees(int ligne, int colonne) const;
+    // Cree les cellules initiales.
+    void initialiserCellules();
+    // Duplique la topologie.
+    Topologie* clonerTopologie(const Topologie& topologie) const;
+    // Calcule les prochains etats.
+    EtatsFuturs calculerGeneration(const Regle& regle) const;
+    // Detecte un changement de generation.
+    bool generationModifieGrille(const EtatsFuturs& prochains) const;
+    // Applique les nouveaux etats.
+    void appliquerGeneration(EtatsFuturs& prochains);
+    // Compare les cellules une a une.
+    bool verifierCellulesIdentiques(const Grille& autre) const;
+    // Le motif peut depasser les bords : les cellules hors grille sont ignorees.
+    void verifierPlacementMotif(const Motif& motif, Position origine) const;
+    // Active les cellules du motif.
+    void appliquerMotif(const Motif& motif, Position origine);
+    // Libere la memoire des cellules.
+    void libererCellules();
     int lignes_, colonnes_;
-    std::vector<std::vector<std::unique_ptr<Cellule>>> cellules_;
-    std::unique_ptr<Topologie> topologie_;
+    std::vector<std::vector<Cellule*>> cellules_;
+    Topologie* topologie_;
 };

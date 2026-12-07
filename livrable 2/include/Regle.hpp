@@ -1,12 +1,17 @@
 #pragma once
 #include "Cellule.hpp"
-#include <memory>
+// Definit les regles de changement d'etat.
 class Regle {
-public:
+    public:
+    // Detruit la regle.
     virtual ~Regle() = default;
-    virtual std::unique_ptr<EtatCellule> calculerProchainEtat(const Cellule& cellule, int voisinsVivants) const = 0;
+    // Calcule le prochain etat d'une cellule.
+    virtual EtatCellule* calculerProchainEtat(const Cellule& cellule, int voisinsVivants) const = 0;
 };
+
+// Definit les regles de changement d'etat.
 class RegleDeLaVie final : public Regle {
-public:
-    std::unique_ptr<EtatCellule> calculerProchainEtat(const Cellule& cellule, int voisinsVivants) const override;
+    public:
+    // Calcule l'etat selon les regles de Conway.
+    EtatCellule* calculerProchainEtat(const Cellule& cellule, int voisinsVivants) const override;
 };

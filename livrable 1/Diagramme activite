@@ -1,39 +1,36 @@
 flowchart TD
-    A([Début]) --> B[/Lire le chemin du fichier passé en argument/]
-    B --> C{Argument présent ?}
-    C -- non --> C1[Afficher l'usage] --> Z([Fin])
-    C -- oui --> D[Charger la grille avec LecteurFichier]
-    D --> E{Fichier valide ?}
-    E -- non --> E1[Afficher l'erreur] --> Z
-    E -- oui --> F[Créer la règle, la vue et le Jeu]
-    F --> G{Mode choisi ?}
+    A([Début : LancerJeu::lancer]) --> B[Lire les arguments de lancement]
+    B --> C{Chemin du fichier fourni ?}
+    C -- Non --> C1[Afficher l'aide et les options] --> Z([Fin])
+    C -- Oui --> D[Choisir TopologieClassique ou TopologieTorique]
+    D --> E[LecteurFichier::charger]
+    E --> F{Fichier valide ?}
+    F -- Non --> F1[Afficher le message d'erreur] --> Z
+    F -- Oui --> G[Construire Grille, RegleDeLaVie, Vue et Jeu]
+    G --> H{vue.estGraphique ?}
 
-    G -- console --> H[Écrire l'itération 0]
-    H --> I{Itérations faites < n ?}
-    I -- non --> S[Afficher le résumé]
-    I -- oui --> J[Calculer la génération suivante]
-    J --> K{La grille a changé ?}
-    K -- non --> S
-    K -- oui --> L[Écrire le fichier iteration_N] --> I
+    H -- Non : Console --> I[Afficher et sauvegarder iteration_0.txt]
+    I --> J{limiteAtteinte ou stabilise ?}
+    J -- Oui --> K[Afficher le bilan] --> Z
+    J -- Non --> L[Jeu::executerIteration -> Grille::mettreAJour]
+    L --> M[Conserver les CelluleObstacle et appliquer les nouveaux états]
+    M --> N{Grille modifiée ?}
+    N -- Non --> N1[Marquer stabilise = true] --> K
+    N -- Oui --> O[Afficher et sauvegarder iteration_N.txt]
+    O --> J
 
-    G -- graphique --> M[Ouvrir la fenêtre SFML]
-    M --> N{{Fork}}
-    N --> O{Fenêtre ouverte ?}
-    O -- oui --> P[Traiter les événements et dessiner la grille]
-    P --> Q{Durée écoulée ?}
-    Q -- non --> O
-    Q -- oui --> R[Calculer la génération suivante]
-    R --> T{Grille changée et itération < max ?}
-    T -- oui --> O
-    T -- non --> U[Fermer la fenêtre]
-    O -- non --> U
-
-    N --> V[Lire une ligne dans la console]
-    V --> W{Valeur entre 10 et 5000 ms ?}
-    W -- oui --> X[Mettre à jour la durée]
-    W -- non --> Y[Afficher un message d'erreur]
-    X --> V
-    Y --> V
-
-    S --> Z
-    U --> Z
+    H -- Oui : Graphique --> P[Afficher la fenêtre VueSFML]
+    P --> Q{vue.estOuverte et non arretDemande ?}
+    Q -- Non --> Z
+    Q -- Oui --> R[VueSFML::traiterEvenements]
+    R --> S[ControleurClavier::executerDemandesEnAttente]
+    S --> T{Motif trouvé dans BibliothequeMotifs ?}
+    T -- Oui --> T1[Grille::placerMotif sans écraser les obstacles]
+    T -- Non --> U[Continuer]
+    T1 --> U
+    U --> V{vue.estEnPause ou estEnPause ?}
+    V -- Oui --> AA[VueSFML::afficher]
+    V -- Non --> W[attendreFinDuDelai]
+    W --> X[Jeu::executerIteration -> Grille::mettreAJour]
+    X --> AA
+    AA --> Q

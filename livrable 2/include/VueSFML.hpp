@@ -1,28 +1,38 @@
 #pragma once
-#include "InterfaceUtilisateur.hpp"
-#include "BibliothequeMotifs.hpp"
-#include "ControleurClavier.hpp"
-#ifdef GAMEOFLIFE_AVEC_SFML
-#include <SFML/Graphics.hpp>
-#endif
 
-class VueSFML final : public InterfaceUtilisateur {
+#include <SFML/Graphics.hpp>
+
+#include "ControleurClavier.hpp"
+#include "InterfaceUtilisateur.hpp"
+
+// Vue graphique SFML (version orientée objet du code fourni par l'enseignant).
+class VueSFML : public InterfaceUtilisateur {
 public:
+    // largeur, hauteur : dimensions de la grille en nombre de cellules.
     VueSFML(int largeur, int hauteur);
+
     void afficher(const Grille& grille) override;
     bool estOuverte() const override;
     void traiterEvenements(Grille& grille) override;
-    bool estEnPause() const override { return enPause_; }
-    unsigned int getDelaiMs() const override { return delaiMs_; }
+    bool estGraphique() const override { return true; }
+    bool estEnPause() const override { return enPause; }
+
+    void definirCouleurs();
+
 private:
-    void placerMotif(const std::string& id, Grille& grille, Position origine);
-    int largeur_, hauteur_;
-    bool ouverte_{true};
-    bool enPause_{false};
-    unsigned int delaiMs_{250};
-    BibliothequeMotifs bibliotheque_;
-    ControleurClavier controleur_;
-#ifdef GAMEOFLIFE_AVEC_SFML
-    sf::RenderWindow fenetre_;
-#endif
+    Position positionSouris() const;
+    void mettreAJourTitre();
+
+    sf::RenderWindow fenetre;
+    ControleurClavier controleur;
+    sf::VertexArray sommets;
+    int colonnes;
+    int lignes;
+    int tailleCellule;
+    bool enPause = false;
+
+    sf::Color couleurFond;
+    sf::Color couleurVivante;
+    sf::Color couleurObstacleVivant;
+    sf::Color couleurObstacleMort;
 };

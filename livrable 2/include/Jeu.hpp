@@ -1,30 +1,48 @@
 #pragma once
-#include "Grille.hpp"
-#include "Regle.hpp"
-#include "InterfaceUtilisateur.hpp"
-#include "EcrivainFichier.hpp"
-#include <memory>
-#include <string>
 
+#include "EcrivainFichier.hpp"
+#include "Grille.hpp"
+#include "InterfaceUtilisateur.hpp"
+#include "Regle.hpp"
+
+// Orchestre la simulation. Ne dépend que d'abstractions (Regle, InterfaceUtilisateur).
 class Jeu {
 public:
-    Jeu(std::unique_ptr<Grille> grille, std::unique_ptr<Regle> regle,
-        std::unique_ptr<InterfaceUtilisateur> vue, int maxIterations,
-        std::string dossierSortie);
+    static constexpr int DELAI_MIN = 10;
+    static constexpr int DELAI_MAX = 5000;
+    static constexpr int DELAI_DEFAUT = 100;
+
+    // maxIter <= 0 : pas de limite (mode graphique).
+    Jeu(Grille grille, const Regle& regle, InterfaceUtilisateur& vue, int maxIter);
+
+    // Boucle principale (console ou graphique selon la vue).
     void lancer();
-    void arreter();
-    void mettreEnPause();
-    void reprendre();
+    void arreter() { arretDemande = true; }
+    void mettreEnPause() { estEnPause = true; }
+    void reprendre() { estEnPause = false; }
+
+    // Calcule une génération. Retourne true si la grille a changé.
     bool executerIteration();
-    bool estStabilise() const { return stabilise_; }
-    const Grille& getGrille() const { return *grille_; }
+    bool estStabilise() const { return stabilise; }
+
+    const Grille& getGrille() const { return grille; }
+    int getGeneration() const { return generation; }
+    int getDelai() const;
+    void definirDelai(int ms);
+
 private:
-    void sauvegarderGeneration() const;
-    std::unique_ptr<Grille> grille_;
-    std::unique_ptr<Regle> regle_;
-    std::unique_ptr<InterfaceUtilisateur> vue_;
-    EcrivainFichier ecrivain_;
-    int maxIterations_, iteration_{0};
-    std::string dossierSortie_;
-    bool enPause_{false}, arretee_{false}, stabilise_{false};
+    bool limiteAtteinte() const;
+    void attendreFinDuDelai();
+    void sauvegarderGeneration();
+
+    Grille grille;
+    const Regle& regle;
+    InterfaceUtilisateur& vue;
+    EcrivainFichier ecrivain;
+    int maxIterations;
+    bool estEnPause = false;
+    bool stabilise = false;
+    bool arretDemande = false;
+    int generation = 0;
+    int delai = DELAI_DEFAUT;
 };

@@ -1,3 +1,6 @@
-// TODO : implementer les regles de Conway.
 #include "Regle.hpp"
-std::unique_ptr<EtatCellule> RegleDeLaVie::calculerProchainEtat(const Cellule&, int) const { return std::make_unique<EstMorte>(); }
+// Calcule le prochain etat selon Conway.
+EtatCellule* RegleDeLaVie::calculerProchainEtat(const Cellule& cellule, int voisins) const {
+    const bool vivante = cellule.estVivante() ? (voisins == 2 || voisins == 3) : (voisins == 3);
+    return vivante ? static_cast<EtatCellule*>(new EstVivante()) : static_cast<EtatCellule*>(new EstMorte());
+}

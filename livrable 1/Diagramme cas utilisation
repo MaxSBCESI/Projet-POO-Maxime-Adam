@@ -1,28 +1,34 @@
 flowchart LR
-    U(["👤 Utilisateur"])
-    F(["📄 Système de fichiers"])
+    U(["Utilisateur"])
+    F(["Système de fichiers"])
 
-    subgraph SYS["Système : Jeu de la vie"]
+    subgraph SYS["Système : Jeu de la vie (entrée : LancerJeu)"]
         direction TB
-        UC1(["Lancer le programme avec un fichier"])
-        UC2(["Charger la grille initiale"])
-        UC3(["Choisir le mode : console ou graphique"])
-        UC4(["Simuler les itérations"])
-        UC5(["Afficher la grille dans une fenêtre"])
-        UC6(["Écrire chaque itération dans un fichier"])
-        UC7(["Modifier la durée entre deux itérations"])
-        UC8(["Fermer la fenêtre / arrêter"])
-        UC9(["Signaler une erreur de fichier"])
+        UC1(["Lancer LancerJeu avec un fichier et options"])
+        UC2(["Charger la grille et la topologie"])
+        UC3(["Choisir le mode console ou SFML"])
+        UC4(["Simuler les générations"])
+        UC5(["Afficher la grille dans VueSFML"])
+        UC6(["Sauvegarder iteration_N.txt"])
+        UC7(["Mettre en pause / reprendre"])
+        UC8(["Placer un motif au clavier"])
+        UC9(["Régler le délai entre itérations"])
+        UC10(["Fermer la fenêtre / arrêter"])
+        UC11(["Signaler une erreur de fichier"])
     end
 
     U --- UC1
     U --- UC3
     U --- UC7
     U --- UC8
+    U --- UC9
+    U --- UC10
     UC1 -. "«include»" .-> UC2
     UC1 -. "«include»" .-> UC4
-    UC2 -. "«extend» fichier invalide" .-> UC9
+    UC2 -. "«extend» fichier invalide" .-> UC11
     UC4 -. "«extend» mode graphique" .-> UC5
     UC4 -. "«extend» mode console" .-> UC6
+    UC5 -. "«extend»" .-> UC7
+    UC5 -. "«extend»" .-> UC8
     UC2 --- F
     UC6 --- F

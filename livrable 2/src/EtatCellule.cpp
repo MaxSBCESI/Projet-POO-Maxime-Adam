@@ -1,4 +1,10 @@
-// TODO : implementer le comportement polymorphe des etats.
 #include "EtatCellule.hpp"
-std::unique_ptr<EtatCellule> EstVivante::cloner() const { return nullptr; }
-std::unique_ptr<EtatCellule> EstMorte::cloner() const { return nullptr; }
+// Duplique l'etat vivant.
+EtatCellule* EstVivante::cloner() const {
+    return new EstVivante();
+}
+
+// Duplique l'etat mort.
+EtatCellule* EstMorte::cloner() const {
+    return new EstMorte();
+}

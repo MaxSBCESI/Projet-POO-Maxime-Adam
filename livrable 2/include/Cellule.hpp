@@ -1,25 +1,49 @@
 #pragma once
 #include "EtatCellule.hpp"
-#include <memory>
+// Represente une cellule et son etat.
 class Cellule {
-public:
+    public:
+    // Cree une cellule selon son etat initial.
     explicit Cellule(bool vivante=false);
-    explicit Cellule(std::unique_ptr<EtatCellule> etatInitial);
-    virtual ~Cellule() = default;
+    // Cree une cellule avec un etat donne.
+    explicit Cellule(EtatCellule* etatInitial);
+    // Libere l'etat de la cellule.
+    virtual ~Cellule();
+    // Copie une cellule.
     Cellule(const Cellule& autre);
+    // Affecte une copie de cellule.
     Cellule& operator=(const Cellule& autre);
+    // Indique si la cellule est vivante.
     virtual bool estVivante() const;
-    virtual bool estObstacle() const { return false; }
+    // Indique si la cellule est un obstacle.
+    virtual bool estObstacle() const {
+        return false;
+    }
+
+    // Retourne l'etat actuel.
     const EtatCellule& getEtat() const;
-    virtual void setEtat(std::unique_ptr<EtatCellule> nouvelEtat);
-    virtual std::unique_ptr<Cellule> clonerCellule() const;
-protected:
-    std::unique_ptr<EtatCellule> etat_;
+    // Modifie l'etat de la cellule.
+    virtual void setEtat(EtatCellule* nouvelEtat);
+    // Cree une copie polymorphique.
+    virtual Cellule* clonerCellule() const;
+    protected:
+    EtatCellule* etat_;
 };
+
+// Represente une cellule qui ne change pas d'etat.
 class CelluleObstacle final : public Cellule {
-public:
-    explicit CelluleObstacle(bool vivante=false) : Cellule(vivante) {}
-    bool estObstacle() const override { return true; }
-    void setEtat(std::unique_ptr<EtatCellule> nouvelEtat) override;
-    std::unique_ptr<Cellule> clonerCellule() const override;
+    public:
+    // Cree une cellule obstacle.
+    explicit CelluleObstacle(bool vivante=false) : Cellule(vivante) {
+    }
+
+    // Confirme que la cellule est un obstacle.
+    bool estObstacle() const override {
+        return true;
+    }
+
+    // Ignore les changements d'etat.
+    void setEtat(EtatCellule* nouvelEtat) override;
+    // Copie la cellule obstacle.
+    Cellule* clonerCellule() const override;
 };

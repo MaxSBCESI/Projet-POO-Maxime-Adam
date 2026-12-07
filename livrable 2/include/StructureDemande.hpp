@@ -1,4 +1,11 @@
 #pragma once
-#include "Position.hpp"
+
 #include <string>
-struct StructureDemande { std::string idMotif; Position position; };
+
+#include "Position.hpp"
+
+// Demande de placement d'un motif (produite par le clavier, exécutée sur la grille).
+struct StructureDemande {
+    std::string idMotif;
+    Position position;
+};

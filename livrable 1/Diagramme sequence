@@ -1,37 +1,69 @@
 sequenceDiagram
+    autonumber
     actor U as Utilisateur
-    participant L as LancerJeu
+    participant LJ as LancerJeu
     participant LF as LecteurFichier
+    participant V as InterfaceUtilisateur
     participant J as Jeu
     participant G as Grille
-    participant R as Regle (RegleDeLaVie)
-    participant V as InterfaceUtilisateur (VueConsole / VueSFML)
+    participant R as RegleDeLaVie
     participant E as EcrivainFichier
+    participant C as ControleurClavier
+    participant BM as BibliothequeMotifs
 
-    U->>L: ./main fichier.txt
-    L->>LF: charger(chemin)
-    LF-->>L: Grille
-    L->>U: demande du mode (console / graphique)
-    U-->>L: choix
-    L->>V: construction de la vue choisie
-    L->>J: Jeu(grille, regle, vue, maxIter)
-    L->>J: lancer()
+    U->>LJ: lancer(argc, argv)
+    LJ->>LF: charger(chemin, topologie)
+    LF->>LF: lire(flux, topologie)
+    LF-->>LJ: Grille
+    LJ->>V: construit VueConsole ou VueSFML
+    LJ->>J: Jeu(grille, regle, vue, maxIter)
+    LJ->>J: lancer()
 
-    loop tant que vue.estOuverte() et generation < maxIterations et pas stabilisé
-        J->>V: traiterEvenements(grille)
-        J->>J: executerIteration()
-        J->>G: mettreAJour(regle)
-        loop pour chaque cellule
-            G->>G: compterVoisinsVivants(ligne, colonne)
-            G->>R: calculerProchainEtat(cellule, voisins)
-            R-->>G: EtatCellule&
-        end
-        G-->>J: bool (la grille a changé)
+    alt Mode console (vue.estGraphique() == false)
         J->>V: afficher(grille)
-        opt mode console
-            J->>E: sauvegarder(grille, chemin)
+        J->>E: sauvegarder(grille, dossier/iteration_0.txt)
+        loop tant que !limiteAtteinte() && !stabilise
+            J->>G: mettreAJour(regle)
+            G->>G: calculerGeneration(regle)
+            loop pour chaque cellule
+                G->>G: compterVoisinsVivants(l, c)
+                G->>R: calculerProchainEtat(cellule, voisins)
+                R-->>G: EtatCellule*
+            end
+            G->>G: generationModifieGrille(prochains)
+            G->>G: appliquerGeneration(prochains)
+            G-->>J: bool modifiee
+            alt modifiee == true
+                J->>V: afficher(grille)
+                J->>E: sauvegarder(grille, dossier/iteration_N.txt)
+            else modifiee == false
+                J->>J: stabilise = true
+            end
         end
+        J-->>U: fin de simulation
+    else Mode graphique (vue.estGraphique() == true)
+        J->>V: afficher(grille)
+        loop tant que vue.estOuverte() && !arretDemande
+            V->>V: traiterEvenements(grille)
+            opt touche motif détectée
+                V->>C: traiterTouche(touche, positionSouris())
+                C->>C: creerDemande(idMotif, position)
+            end
+            V->>C: executerDemandesEnAttente(grille)
+            opt demande présente
+                C->>BM: getMotif(demande.idMotif)
+                BM-->>C: const Motif*
+                opt motif != nullptr
+                    C->>G: placerMotif(*motif, demande.position)
+                    Note over G: CelluleObstacle::setEtat ignore le changement
+                end
+            end
+            opt !estEnPause && !vue.estEnPause()
+                J->>J: attendreFinDuDelai()
+                J->>G: mettreAJour(regle)
+                G-->>J: bool
+            end
+            J->>V: afficher(grille)
+        end
+        J-->>U: fermeture de la fenêtre
     end
-
-    J-->>L: fin
-    L-->>U: message de fin
