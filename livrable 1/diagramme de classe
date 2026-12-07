@@ -1,0 +1,259 @@
+classDiagram
+    direction TB
+
+    class LancerJeu {
+        +lancer(int argc, char** argv)$ int
+    }
+    class TestJeu {
+        +testerGeneration(const Grille&, const Grille&, int)$ bool
+        +testerGenerations()$ bool
+        +testerTopologieTorique()$ bool
+        +testerObstacles()$ bool
+        +testerMotifs()$ bool
+        +testerLecture()$ bool
+        +testerVueConsole()$ bool
+        +executerTous()$ int
+        +construire(const string&, const Topologie&)$ Grille
+    }
+    class Jeu {
+        +DELAI_MIN$ int
+        +DELAI_MAX$ int
+        +DELAI_DEFAUT$ int
+        -Grille grille
+        -const Regle& regle
+        -InterfaceUtilisateur& vue
+        -EcrivainFichier ecrivain
+        -int maxIterations
+        -bool estEnPause
+        -bool stabilise
+        -bool arretDemande
+        -int generation
+        -int delai
+        +Jeu(Grille, const Regle&, InterfaceUtilisateur&, int)
+        +lancer() void
+        +arreter() void
+        +mettreEnPause() void
+        +reprendre() void
+        +executerIteration() bool
+        +estStabilise() bool
+        +getGrille() const Grille&
+        +getGeneration() int
+        +getDelai() int
+        +definirDelai(int) void
+        -limiteAtteinte() bool
+        -attendreFinDuDelai() void
+        -sauvegarderGeneration() void
+    }
+    class LecteurFichier {
+        +charger(const string&, const Topologie&) Grille
+        +lire(istream&, const Topologie&) Grille
+    }
+    class EcrivainFichier {
+        +sauvegarder(const Grille&, const string&) void
+        +ecrire(const Grille&, ostream&) void
+    }
+    class InterfaceUtilisateur {
+        <<interface>>
+        +afficher(const Grille&) void
+        +estOuverte() bool
+        +traiterEvenements(Grille&) void
+        +estGraphique() bool
+        +estEnPause() bool
+        +dossierSortie() string
+    }
+    class VueConsole {
+        -string dossier
+        -int iteration
+        +VueConsole(string)
+        +afficher(const Grille&) void
+        +estOuverte() bool
+        +traiterEvenements(Grille&) void
+        +estGraphique() bool
+        +dossierSortie() string
+    }
+    class VueSFML {
+        -RenderWindow fenetre
+        -ControleurClavier controleur
+        -VertexArray sommets
+        -int colonnes
+        -int lignes
+        -int tailleCellule
+        -bool enPause
+        -Color couleurFond
+        -Color couleurVivante
+        -Color couleurObstacleVivant
+        -Color couleurObstacleMort
+        +VueSFML(int, int)
+        +afficher(const Grille&) void
+        +estOuverte() bool
+        +traiterEvenements(Grille&) void
+        +estGraphique() bool
+        +estEnPause() bool
+        +definirCouleurs() void
+        -positionSouris() Position
+        -mettreAJourTitre() void
+    }
+    class ControleurClavier {
+        -BibliothequeMotifs bibliotheque
+        -map~Key,string~ touches
+        -vector~StructureDemande~ demandes
+        +ControleurClavier()
+        +traiterTouche(Key, Position) void
+        +creerDemande(const string&, Position) StructureDemande
+        +executerDemande(const StructureDemande&, Grille&) void
+        +executerDemandesEnAttente(Grille&) void
+        +aide() string
+    }
+    class StructureDemande {
+        +string idMotif
+        +Position position
+    }
+    class BibliothequeMotifs {
+        -map~string,Motif~ motifs
+        +BibliothequeMotifs()
+        +getMotif(const string&) const Motif*
+        +ajouterMotif(const string&, const Motif&) void
+        +identifiants() vector~string~
+    }
+    class Motif {
+        -string nom
+        -vector~Position~ cellules
+        +Motif(const string&, const vector~Position~&)
+        +getNom() const string&
+        +getCellules() const vector~Position~&
+    }
+    class Position {
+        +int ligne
+        +int colonne
+    }
+    class Regle {
+        <<abstract>>
+        +calculerProchainEtat(const Cellule&, int) EtatCellule*
+    }
+    class RegleDeLaVie {
+        +calculerProchainEtat(const Cellule&, int) EtatCellule*
+    }
+    class Grille {
+        -int lignes_
+        -int colonnes_
+        -vector~vector~Cellule*~~ cellules_
+        -Topologie* topologie_
+        +Grille(int, int, const Topologie&)
+        +~Grille()
+        +Grille(const Grille&)
+        +operator=(const Grille&) Grille&
+        +definirObstacle(int, int, bool) void
+        +getLignes() int
+        +getColonnes() int
+        +getCellule(int, int) const Cellule&
+        +getCellule(int, int) Cellule&
+        +compterVoisinsVivants(int, int) int
+        +mettreAJour(const Regle&) bool
+        +estIdentique(const Grille&) bool
+        +placerMotif(const Motif&, Position) void
+        +definirTopologie(const Topologie&) void
+        -verifierDimensions(int, int) void
+        -verifierCoordonnees(int, int) void
+        -initialiserCellules() void
+        -clonerTopologie(const Topologie&) Topologie*
+        -calculerGeneration(const Regle&) EtatsFuturs
+        -generationModifieGrille(const EtatsFuturs&) bool
+        -appliquerGeneration(EtatsFuturs&) void
+        -verifierCellulesIdentiques(const Grille&) bool
+        -verifierPlacementMotif(const Motif&, Position) void
+        -appliquerMotif(const Motif&, Position) void
+        -libererCellules() void
+    }
+    class Topologie {
+        <<abstract>>
+        +calculerVoisins(Position, int, int) vector~Position~
+        +nom() string
+        +cloner() Topologie*
+        +classique()$ const Topologie&
+        +torique()$ const Topologie&
+    }
+    class TopologieClassique {
+        +calculerVoisins(Position, int, int) vector~Position~
+        +nom() string
+        +cloner() Topologie*
+    }
+    class TopologieTorique {
+        +calculerVoisins(Position, int, int) vector~Position~
+        +nom() string
+        +cloner() Topologie*
+        -ajouterVoisinUnique(vector~Position~&, Position, int, int, int, int) void
+    }
+    class Cellule {
+        #EtatCellule* etat_
+        +Cellule(bool)
+        +Cellule(EtatCellule*)
+        +~Cellule()
+        +Cellule(const Cellule&)
+        +operator=(const Cellule&) Cellule&
+        +estVivante() bool
+        +estObstacle() bool
+        +getEtat() const EtatCellule&
+        +setEtat(EtatCellule*) void
+        +clonerCellule() Cellule*
+    }
+    class CelluleObstacle {
+        +CelluleObstacle(bool)
+        +estObstacle() bool
+        +setEtat(EtatCellule*) void
+        +clonerCellule() Cellule*
+    }
+    class EtatCellule {
+        <<abstract>>
+        +estVivante() bool
+        +cloner() EtatCellule*
+        +convertirEnEntier() int
+    }
+    class EstVivante {
+        +estVivante() bool
+        +cloner() EtatCellule*
+        +convertirEnEntier() int
+    }
+    class EstMorte {
+        +estVivante() bool
+        +cloner() EtatCellule*
+        +convertirEnEntier() int
+    }
+
+    LancerJeu ..> LecteurFichier
+    LancerJeu ..> RegleDeLaVie
+    LancerJeu ..> VueConsole
+    LancerJeu ..> VueSFML
+    LancerJeu ..> Jeu
+    TestJeu ..> Grille
+    TestJeu ..> Topologie
+    Jeu *-- Grille
+    Jeu --> Regle : référence
+    Jeu --> InterfaceUtilisateur : référence
+    Jeu *-- EcrivainFichier
+    InterfaceUtilisateur <|.. VueConsole
+    InterfaceUtilisateur <|.. VueSFML
+    VueSFML *-- ControleurClavier
+    VueSFML ..> Position
+    ControleurClavier *-- BibliothequeMotifs
+    ControleurClavier *-- StructureDemande
+    ControleurClavier ..> Grille
+    StructureDemande *-- Position
+    BibliothequeMotifs *-- Motif
+    Motif *-- Position
+    Regle <|-- RegleDeLaVie
+    Regle ..> Cellule
+    Regle ..> EtatCellule : crée
+    Grille *-- Cellule
+    Grille *-- Topologie : copie
+    Grille ..> Regle
+    Grille ..> Motif
+    Topologie <|-- TopologieClassique
+    Topologie <|-- TopologieTorique
+    Topologie ..> Position
+    Cellule *-- EtatCellule
+    Cellule <|-- CelluleObstacle
+    EtatCellule <|-- EstVivante
+    EtatCellule <|-- EstMorte
+    LecteurFichier ..> Grille : construit
+    LecteurFichier ..> Topologie
+    EcrivainFichier ..> Grille : écrit

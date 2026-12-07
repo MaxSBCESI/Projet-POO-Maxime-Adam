@@ -1,0 +1,11 @@
+# Fichiers et dossiers de compilation
+**/build/
+
+# Configuration personnelle de VS Code
+.vscode/
+
+# Métadonnées Windows
+*:Zone.Identifier
+
+# Résultats générés par les exécutions du jeu
+livrable 2/grille_*_out/
